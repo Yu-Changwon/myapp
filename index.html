@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>박자 맞춰 치기 연습실</title>
-<meta name="claude:search" content="통기타 스트로크와 아르페지오를 메트로놈에 맞춰 연습하는 도구. 리듬 패턴과 타브 악보가 박자에 맞춰 칸마다 불이 들어오고, 템포 조절, 무음 마디, 자동 템포 올리기, 연습 기록을 제공한다. 지판 위에 스케일 포지션을 표시해 포지션끼리 잇는 법을 보여주고, 악보 기호 읽는 법과 4주 연습 계획이 있다. 기타 리듬 트레이너, 메트로놈, 스케일 지판 차트와 비슷하다.">
+<meta name="claude:search" content="통기타 스트로크와 아르페지오를 메트로놈에 맞춰 연습하는 도구. 리듬 패턴과 타브 악보가 박자에 맞춰 칸마다 불이 들어오고, 쉼표가 많은 리듬(4분·8분·16분 쉼표, 당김음)을 세는 법과 쉼표에서 소리를 끊는 연습, 내 악보 마디를 직접 입력하는 기능, 템포 조절, 무음 마디, 자동 템포 올리기, 연습 기록을 제공한다. 지판 위에 스케일 포지션을 표시해 포지션끼리 잇는 법을 보여주고, 악보 기호 읽는 법과 4주 연습 계획이 있다. 기타 리듬 트레이너, 메트로놈, 스케일 지판 차트와 비슷하다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -46,6 +46,13 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{us
 .col{display:flex;flex-direction:column;border-radius:10px;padding:6px 0}
 .col.bs{margin-left:8px}
 .col.on{background:var(--acc);color:var(--wood)}
+.col.rs{background:rgba(255,122,89,.13)}.col.rs .arw{font-size:clamp(15px,2.6vw,22px);color:#ff9d84;line-height:2.8}
+.col.rs.on{background:#ff7a59;color:#fff}.col.rs.on .arw,.col.rs.on .lab{color:#fff}
+[hidden]{display:none!important}
+.col.ed{cursor:pointer}.col.ed:hover{outline:1px dashed var(--soft)}
+.rn{height:22px;border-radius:6px;font-size:12px;font-weight:700;display:flex;align-items:center;padding:0 6px;overflow:hidden;white-space:nowrap;margin-bottom:4px}
+.rn.n{background:var(--spruce);color:var(--wood)}.rn.r{border:2px dashed #ff7a59;color:#ff9d84}
+.cnt b{color:#fff}.col.on .cnt b{color:var(--wood)}
 .arw{font-size:clamp(24px,5vw,46px);text-align:center;font-weight:700;line-height:1.5}
 .ghost{opacity:.25}
 .lab{text-align:center;font-size:14px;color:var(--soft)}
@@ -117,8 +124,15 @@ nav a{color:var(--ink);font-weight:700;text-decoration:none;flex:none}
   <div class="row" id="modes">
     <button class="chip big" data-m="s" aria-pressed="true">스트로크</button>
     <button class="chip big" data-m="a" aria-pressed="false">아르페지오</button>
+    <button class="chip big" data-m="r" aria-pressed="false">쉼표 리듬</button>
   </div>
   <div class="row" id="pats" style="margin-top:10px"></div>
+  <div class="row" id="cust" hidden style="margin-top:10px">
+    <label class="fld" style="min-width:120px">박자<select id="cub"><option value="4">4/4</option><option value="3">3/4</option><option value="2">2/4</option></select></label>
+    <label class="fld" style="min-width:150px">가장 짧은 음<select id="cus"><option value="2">8분 (1 &amp;)</option><option value="4">16분 (1 e &amp; a)</option></select></label>
+    <button class="chip" id="cuc">전부 쉼표로</button>
+    <p class="note" style="color:var(--soft);margin:0">아래 칸을 누를 때마다 <b>치기 → 늘이기 → 쉼표</b>로 바뀝니다. 악보에서 막히는 한 마디를 그대로 옮겨 보세요. “늘이기”는 바로 앞 음이나 쉼표를 한 칸 더 이어 줍니다.</p>
+  </div>
 
   <div class="stage">
     <div class="head">
@@ -157,7 +171,7 @@ nav a{color:var(--ink);font-weight:700;text-decoration:none;flex:none}
   </div>
 </div></div>
 
-<nav class="scroll" aria-label="섹션"><a href="#how">박자 잡는 원칙</a><a href="#read">악보 기호</a><a href="#scale">스케일 연결</a><a href="#plan">4주 계획</a><a href="#log">연습 기록</a></nav>
+<nav class="scroll" aria-label="섹션"><a href="#how">박자 잡는 원칙</a><a href="#rest">쉼표 세는 법</a><a href="#read">악보 기호</a><a href="#scale">스케일 연결</a><a href="#plan">4주 계획</a><a href="#log">연습 기록</a></nav>
 
 <section class="band" id="how"><div class="wrap">
   <h2>팔은 멈추지 않고, 소리만 고른다</h2>
@@ -172,7 +186,20 @@ nav a{color:var(--ink);font-weight:700;text-decoration:none;flex:none}
   </div>
 </div></section>
 
-<section class="band" id="read" style="background:var(--card)"><div class="wrap">
+<section class="band" id="rest" style="background:var(--card)"><div class="wrap">
+  <h2>쉼표는 멈추는 박이 아니라 치지 않는 박</h2>
+  <p>쉼표가 많은 악보에서 박자가 밀리는 이유는 쉼표에서 몸까지 멈추기 때문입니다. 위 연습실에서 <b>쉼표 리듬</b>을 고르면 쉼표 칸이 주황으로 켜지고, 가이드 소리도 그 순간 딱 끊깁니다. 윗줄 막대는 악보의 음표(노란색)와 쉼표(주황 점선) 길이입니다.</p>
+  <div class="steps">
+    <div class="step"><strong>1. 쉼표 칸도 소리 내 세기</strong><p>치는 칸은 크게 “1”, 쉼표 칸은 속삭이듯 “(2)”. 16분이 섞이면 모든 칸을 “1 e & a”로 셉니다. 세는 소리가 끊기면 박도 끊깁니다.</p></div>
+    <div class="step"><strong>2. 팔은 쉬지 않는다</strong><p>쉼표에서도 오른손은 같은 폭으로 위아래 헛스윙. 그래야 쉼표 다음 음이 정확한 방향(숫자는 ↓, 엇박은 ↑)으로 들어갑니다.</p></div>
+    <div class="step"><strong>3. 쉼표는 소리를 끊는 동작</strong><p>쉼표가 시작되는 칸에서 오른손 손바닥을 줄에 얹거나 왼손 힘을 살짝 풀어 소리를 멈춥니다. 울림이 남으면 쉼표가 아닙니다.</p></div>
+    <div class="step"><strong>4. 쉼표 뒤 엇박을 조심</strong><p>“(1) & ” 처럼 쉬고 들어가는 엇박이 가장 많이 늦습니다. 쉼표 칸에서 이미 다음 음 자리를 노리고 손을 내려 두세요.</p></div>
+    <div class="step"><strong>5. 입 → 손뼉 → 뮤트 → 코드</strong><p>가이드 소리를 들으며 입으로만 세기, 손뼉으로 치기, 줄을 뮤트한 채 리듬만, 마지막에 코드로. 단계마다 2번 깨끗하면 다음으로.</p></div>
+    <div class="step"><strong>6. 막히는 마디는 “내 악보”로</strong><p>악보에서 걸리는 한 마디를 “내 악보 마디”에 옮겨 60 BPM부터 반복하고, 무음 마디를 켜서 클릭 없이도 맞는지 확인합니다.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="read"><div class="wrap">
   <h2>악보에서 이 기호만 읽으면 된다</h2>
   <table class="stack">
     <thead><tr><th>기호</th><th>뜻</th><th>치는 법</th></tr></thead>
@@ -260,13 +287,27 @@ const AR=[
 {n:'슬로우록 12/8',b:4,s:3,p:'B 3 2 1 2 3 A 3 2 1 2 3',bpm:60,t:'셋잇단 흐름. 1·3박 베이스에 무게를 둡니다.'},
 {n:'16분 흐름',b:4,s:4,p:'B 3 2 3 1 3 2 3 A 3 2 3 1 3 2 3',bpm:55,t:'손가락 순서는 8분 기본과 같고 속도만 두 배.'},
 {n:'쓰리핑거 기초',b:4,s:2,p:'B1 3 A 2 B 3 A 2',bpm:65,t:'엄지는 정박마다 B·A를 교대, 다른 손가락은 그 사이 엇박에. 첫 음은 엄지와 약지를 동시에.'}];
+const RS=[
+{n:'4분 쉼표 (2·4박 쉼)',b:4,s:2,p:'N-R-N-R-',bpm:70,t:'1·3박만 치고 2·4박은 소리를 끊습니다. “1 (2) 3 (4)” 쉼표 박도 입으로 세고, 팔은 계속 흔드세요.'},
+{n:'첫 박 쉬고 들어가기',b:4,s:2,p:'R-N-N-N-',bpm:70,t:'마디 첫 박이 쉼표인 악보가 많습니다. “(1)” 을 속으로 세고 2박에 정확히 들어가세요. 1박에 다운을 헛스윙합니다.'},
+{n:'8분 쉼표 뒤 엇박',b:4,s:2,p:'RNRNRNRN',bpm:65,t:'정박(숫자)은 모두 쉼표, “&”만 업으로. 숫자 박에서 다운 헛스윙하며 소리를 끊고, 업에서만 줄에 닿습니다.'},
+{n:'당김음 (쉼표 + 붙임)',b:4,s:2,p:'N-RN-NN-',bpm:70,t:'“1 (2) & 3을 늘이고 & 4”. 2박 쉼표 뒤 엇박이 3박까지 이어지는 가요 당김음. 3박에서 새로 치지 마세요.'},
+{n:'마디 끝 쉬고 코드 바꾸기',b:4,s:2,p:'N-N-N-R-',bpm:75,t:'4박 쉼표 동안 왼손을 다음 코드로 옮깁니다. 쉼표가 코드 바꿀 시간을 줍니다. 1박이 늦지 않게.'},
+{n:'2박 쉼 (긴 쉼표)',b:4,s:2,p:'N-N-R---',bpm:70,t:'긴 쉼표일수록 박이 빨라지거나 늦어집니다. “(3) & (4) &” 까지 다 세고 다음 마디 1박에 들어가세요.'},
+{n:'16분 쉼표 섞기',b:4,s:4,p:'N-RNN-RNRNN-N-R-',bpm:60,t:'“1 e (&) a”. 16분에서는 1·&가 다운, e·a가 업입니다. 쉼표 칸에서도 팔 방향은 그대로 지킵니다.'},
+{n:'16분 엇박 (펑크)',b:4,s:4,p:'RN-NR-N-RN-NR-NN',bpm:55,t:'모든 박의 첫 16분이 쉼표. 다운 헛스윙으로 “(1)”을 몸으로 느끼고 e·a 업을 정확히.'},
+{n:'왈츠 3/4 쉼표',b:3,s:2,p:'N-RNRN',bpm:80,t:'“쿵 (짝)짝 (짝)짝” 1박 뒤 2·3박 정박은 쉬고 엇박만. 3박자 악보에서 자주 나옵니다.'}];
 const FG={B:'p',A:'p',1:'a',2:'m',3:'i',4:'p',5:'p',6:'p'};
 
-let set={m:'s',pi:0,ai:0,pr:1,bpm:70,clk:true,sub:false,gd:true,cin:true,mute:'0',auto:'0'};
+let set={m:'s',pi:0,ai:0,ri:0,cu:{b:4,s:2,p:'N-RNR-N-'},pr:1,bpm:70,clk:true,sub:false,gd:true,cin:true,mute:'0',auto:'0'};
 try{Object.assign(set,JSON.parse(localStorage.getItem('gt-set-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('gt-set-v1',JSON.stringify(set))}catch(e){}};
-const pat=()=>set.m==='s'?ST[set.pi]:AR[set.ai];
-const cells=p=>set.m==='s'?p.p.split(''):p.p.split(' ');
+const CU=()=>({n:'내 악보 마디',b:set.cu.b,s:set.cu.s,p:set.cu.p,bpm:60,t:'칸을 눌러 악보의 한 마디를 옮기세요. 노란 막대 = 음표, 주황 점선 = 쉼표. 느린 BPM에서 시작해 무음 마디로 확인합니다.'});
+const pat=()=>set.m==='s'?ST[set.pi]:set.m==='a'?AR[set.ai]:(set.ri>=RS.length?CU():RS[set.ri]);
+const cells=p=>set.m==='a'?p.p.split(' '):p.p.split('');
+const PK={s:'pi',a:'ai',r:'ri'};
+function runs(c){const o=[];c.forEach((t,i)=>{if(t!=='-'||!i)o.push({k:t==='R'?'R':'N',i,n:1});else o.at(-1).n++});return o}
+const DUR={.25:'16분',.5:'8분',.75:'점8분',1:'4분',1.5:'점4분',2:'2분',3:'점2분',4:'온'};
 const counts=(b,s)=>{const sub=[[],['&'],['&','a'],['e','&','a']][s-1];const o=[];for(let i=1;i<=b;i++){o.push(String(i));sub.forEach(x=>o.push(x))}return o};
 const strs=(tok,ch)=>tok==='.'?[]:tok.split('').map(c=>c==='B'?ch.B:c==='A'?ch.A:+c);
 
@@ -274,7 +315,15 @@ let shownChord='',curIdx=-1;
 function grid(chName){
   const p=pat(),c=cells(p),lab=counts(p.b,p.s),ch=CH[chName],g=$('#grid');
   shownChord=chName;
-  if(set.m==='s'){
+  if(set.m==='r'){
+    const rs=runs(c),kd=[];rs.forEach(r=>{for(let j=0;j<r.n;j++)kd[r.i+j]=r.k});
+    const ed=set.ri>=RS.length;
+    g.style.gridTemplateColumns=`repeat(${c.length},minmax(30px,1fr))`;
+    g.innerHTML=rs.map(r=>{const d=DUR[r.n/p.s]||r.n+'칸',nm=r.k==='R'?d+' 쉼표':d+' 음표';return `<div class="rn ${r.k==='R'?'r':'n'}" title="${nm}" style="grid-row:1;grid-column:${r.i+1}/span ${r.n}${r.i&&r.i%p.s===0?';margin-left:8px':''}">${r.k==='R'&&r.n>1?'쉼 ':''}${d}</div>`}).join('')+
+    c.map((t,i)=>{const rest=kd[i]==='R',dn=i%2===0,hit=t==='N',cl=lab[i];
+      const a=rest?(t==='R'?'쉼':'·'):hit?(dn?'↓':'↑'):'–';
+      return `<div class="col${i&&i%p.s===0?' bs':''}${rest?' rs':''}${ed?' ed':''}" data-c="${i}" style="grid-row:2;grid-column:${i+1}"${ed?' role="button" tabindex="0" aria-label="'+(i+1)+'번째 칸 '+(hit?'치기':rest?'쉼표':'늘이기')+'"':''}><div class="arw${hit?'':' ghost'}"${rest?' style="opacity:1"':''}>${a}</div><div class="lab cnt">${rest?'('+cl+')':hit?'<b>'+cl+'</b>':cl}</div></div>`}).join('');
+  }else if(set.m==='s'){
     g.style.gridTemplateColumns=`repeat(${c.length},minmax(30px,1fr))`;
     g.innerHTML=c.map((t,i)=>{const a={D:'↓',U:'↑',d:'↓',u:'↑',x:'×','.':'·'}[t];return `<div class="col${i&&i%p.s===0?' bs':''}"><div class="arw${/[du.]/.test(t)?' ghost':''}">${a}</div><div class="lab">${lab[i]}</div></div>`}).join('');
   }else{
@@ -287,8 +336,9 @@ function grid(chName){
 function hi(i){const cs=[...document.querySelectorAll('#grid .col:not(.lbl)')];if(cs[curIdx])cs[curIdx].classList.remove('on');if(cs[i])cs[i].classList.add('on');curIdx=i}
 
 function chips(){
-  const L=set.m==='s'?ST:AR,k=set.m==='s'?'pi':'ai';
+  const L=set.m==='s'?ST:set.m==='a'?AR:[...RS,CU()],k=PK[set.m];
   $('#pats').innerHTML=L.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="${i===set[k]}">${esc(p.n)}</button>`).join('');
+  $('#cust').hidden=!(set.m==='r'&&set.ri>=RS.length);$('#cub').value=String(set.cu.b);$('#cus').value=String(set.cu.s);
   document.querySelectorAll('#modes .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===set.m));
   $('#tip').textContent=pat().t;
   const pr=PR[set.pr];$('#next').textContent='코드 진행 '+pr.join(' – ');
@@ -300,7 +350,9 @@ $('#prog').innerHTML=PR.map((p,i)=>`<option value="${i}">${p.join(' – ')}${p.i
 let ac,master,bufs={};
 function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume()}
 function kb(f){const k=f.toFixed(1);if(bufs[k])return bufs[k];const sr=ac.sampleRate,len=Math.floor(sr*1.8),b=ac.createBuffer(1,len,sr),d=b.getChannelData(0),N=Math.max(2,Math.round(sr/f)),r=new Float32Array(N);for(let i=0;i<N;i++)r[i]=Math.random()*2-1;let j=0;for(let i=0;i<len;i++){const nx=(j+1)%N,v=r[j];d[i]=v;r[j]=.4985*(v+r[nx]);j=nx}return bufs[k]=b}
-function note(t,f,v){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=kb(f);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t+1.2,.2);s.connect(g);g.connect(master);s.start(t);s.stop(t+1.8)}
+let ring=[];
+function note(t,f,v){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=kb(f);g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t+1.2,.2);s.connect(g);g.connect(master);s.start(t);s.stop(t+1.8);ring=ring.filter(r=>r.t>t-2);ring.push({g,t})}
+function damp(t){ring.forEach(r=>{if(r.t<t&&r.t>t-1.8){r.g.gain.cancelScheduledValues(t);r.g.gain.setTargetAtTime(0,t,.015)}})}
 const fq=(s,fr)=>OPEN[s]*2**(fr/12);
 function pluck(t,ch,ss,v){ss.forEach(s=>{const fr=ch.f[s-1];if(fr!=null)note(t,fq(s,fr),v)})}
 function strum(t,ch,up,v){let ss=[];for(let s=ch.B;s>=1;s--)ss.push(s);if(up)ss=ss.filter(s=>s<=3).reverse();ss.forEach((s,i)=>note(t+i*.011,fq(s,ch.f[s-1]),v*(up?.7:1)))}
@@ -316,7 +368,7 @@ function tick(){
     const p=pat(),c=cells(p),n=c.length;if(step>=n)step=0;
     const m=muted(bar),chN=chordOf(Math.max(bar,0)),ch=CH[chN];
     if(!m&&set.clk&&(step%p.s===0||set.sub))click(nextT,step===0,step%p.s!==0);
-    if(bar>=0&&!m&&set.gd){const t=c[step];if(set.m==='s'){if(t==='D'||t==='U')strum(nextT,ch,t==='U',.5);else if(t==='x')chuck(nextT)}else pluck(nextT,ch,strs(t,ch),.6)}
+    if(bar>=0&&!m&&set.gd){const t=c[step];if(set.m==='r'){if(t==='N'){damp(nextT);strum(nextT,ch,step%2===1,.5)}else if(t==='R')damp(nextT)}else if(set.m==='s'){if(t==='D'||t==='U')strum(nextT,ch,t==='U',.5);else if(t==='x')chuck(nextT)}else pluck(nextT,ch,strs(t,ch),.6)}
     q.push({t:nextT,step,bar,m,chN});
     nextT+=60/set.bpm/p.s;step++;
     if(step>=n){step=0;bar++;if(set.auto!=='0'&&bar>0&&bar%4===0&&set.bpm<200){setBpm(set.bpm+ +set.auto)}}
@@ -327,7 +379,8 @@ function draw(){
   while(q.length&&q[0].t<=ac.currentTime){const e=q.shift();
     if(e.step===0||shownChord!==e.chN){if(shownChord!==e.chN||e.step===0){$('#chord').textContent=e.chN;const pr=PR[set.pr];$('#next').textContent=pr.length>1?'다음 코드 '+chordOf(Math.max(e.bar,0)+1):'코드 진행 '+pr[0];if(set.m==='a'&&shownChord!==e.chN)grid(e.chN)}}
     hi(e.step);
-    $('#status').innerHTML=(e.bar<0?'준비…':e.m?'속으로 세기':'연주')+`<small>${e.bar<0?'카운트 '+(Math.floor(e.step/pat().s)+1):(e.bar+1)+'마디째'}</small>`;
+    const rz=set.m==='r'&&e.bar>=0&&!e.m&&runs(cells(pat())).some(r=>r.k==='R'&&e.step>=r.i&&e.step<r.i+r.n);
+    $('#status').innerHTML=(e.bar<0?'준비…':e.m?'속으로 세기':rz?'쉼표 · 소리 끊고 팔은 계속':'연주')+`<small>${e.bar<0?'카운트 '+(Math.floor(e.step/pat().s)+1):(e.bar+1)+'마디째'}</small>`;
   }
   requestAnimationFrame(draw);
 }
@@ -340,9 +393,17 @@ $('#dn').onclick=()=>setBpm(set.bpm-1);$('#upb').onclick=()=>setBpm(set.bpm+1);
 $('#bpm').oninput=e=>setBpm(+e.target.value);
 let taps=[];$('#tap').onclick=()=>{const n=performance.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>1){const d=(taps.at(-1)-taps[0])/(taps.length-1);setBpm(60000/d)}};
 $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;set.m=b.dataset.m;step=0;setBpm(pat().bpm);chips();save();fillLog()};
-$('#pats').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;set[set.m==='s'?'pi':'ai']=+b.dataset.i;step=0;setBpm(pat().bpm);chips();save();$('#lp').value=set.m+':'+b.dataset.i};
+$('#pats').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;set[PK[set.m]]=+b.dataset.i;step=0;setBpm(pat().bpm);chips();save();$('#lp').value=set.m+':'+b.dataset.i};
 for(const [id,k] of [['clk','clk'],['subc','sub'],['gd','gd'],['cin','cin']]){$('#'+id).checked=set[k];$('#'+id).onchange=e=>{set[k]=e.target.checked;save()}}
 for(const [id,k] of [['prog','pr'],['mute','mute'],['auto','auto']]){$('#'+id).value=String(set[k]);$('#'+id).onchange=e=>{set[k]=k==='pr'?+e.target.value:e.target.value;save();if(k==='pr')chips()}}
+function cuSet(p){set.cu.p=p;save();grid($('#chord').textContent)}
+function cuResize(){const n=set.cu.b*set.cu.s;let p='';for(let i=0;i<n;i++)p+=i===0?'N':'-';cuSet(p)}
+$('#cub').onchange=e=>{set.cu.b=+e.target.value;cuResize()};
+$('#cus').onchange=e=>{set.cu.s=+e.target.value;cuResize()};
+$('#cuc').onclick=()=>cuSet('R'+'-'.repeat(set.cu.b*set.cu.s-1));
+const cuTap=el=>{if(!el||set.m!=='r'||set.ri<RS.length)return;const i=+el.dataset.c,a=set.cu.p.split(''),nx={N:'-','-':'R',R:'N'};a[i]=i===0&&nx[a[i]]==='-'?'R':nx[a[i]];cuSet(a.join(''));const f=document.querySelector(`#grid [data-c="${i}"]`);if(f)f.focus()};
+$('#grid').onclick=e=>cuTap(e.target.closest('.col.ed'));
+$('#grid').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('.col.ed');if(c){e.preventDefault();e.stopPropagation();cuTap(c)}}};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();playing?stop():start()}});
 
 // fretboard
@@ -389,11 +450,11 @@ $('#weeks').innerHTML=W.map(w=>`<div class="wk"><b>${w[0]}</b><div><div class="b
 // log
 const LK='gt-log-v1';
 let log=[];try{log=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){}
-const allP=[...ST.map((p,i)=>['s:'+i,'스트로크 · '+p.n]),...AR.map((p,i)=>['a:'+i,'아르페지오 · '+p.n])];
+const allP=[...ST.map((p,i)=>['s:'+i,'스트로크 · '+p.n]),...AR.map((p,i)=>['a:'+i,'아르페지오 · '+p.n]),...[...RS,CU()].map((p,i)=>['r:'+i,'쉼표 · '+p.n])];
 $('#lp').innerHTML=allP.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('');
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function fillLog(){
-  $('#lp').value=set.m+':'+(set.m==='s'?set.pi:set.ai);$('#lb').value=set.bpm;
+  $('#lp').value=set.m+':'+set[PK[set.m]];$('#lb').value=set.bpm;
   const nm=Object.fromEntries(allP);
   $('#logt tbody').innerHTML=log.length?log.map((r,i)=>`<tr><td>${esc(r.d)}</td><td>${esc(nm[r.p]||r.p)}</td><td>${esc(r.b)}</td><td>${esc(r.m||'')}</td><td><button class="del" data-x="${i}">삭제</button></td></tr>`).join(''):'<tr><td colspan="5" class="note">아직 기록이 없습니다.</td></tr>';
   const best={};log.forEach(r=>{best[r.p]=Math.max(best[r.p]||0,+r.b)});
