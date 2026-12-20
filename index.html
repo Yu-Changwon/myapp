@@ -465,7 +465,7 @@ $('#logf').onsubmit=e=>{e.preventDefault();const b=+$('#lb').value;if(!b)return;
 $('#logt').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;log.splice(+b.dataset.x,1);try{localStorage.setItem(LK,JSON.stringify(log))}catch(err){}fillLog()};
 
 setBpm(set.bpm);chips();boxes();fret();fillLog();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!sessionStorage.getItem('swr')){sessionStorage.setItem('swr','1');location.reload()}})}
 let wl=null;const keep=async()=>{try{if(playing&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};
 $('#play').addEventListener('click',keep);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keep()});
 }
